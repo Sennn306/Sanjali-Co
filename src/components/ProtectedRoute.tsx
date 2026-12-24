@@ -1,0 +1,27 @@
+import type { ReactNode } from 'react'
+import { Navigate } from 'react-router-dom'
+import { useAuth } from '../contexts/AuthContext'
+import { SaliMascot } from './SaliMascot'
+
+export function ProtectedRoute({ children }: { children: ReactNode }) {
+  const { user, loading } = useAuth()
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#FAF7F2] flex items-center justify-center p-6">
+        <div className="bg-white border border-[#E9D8FD] rounded-3xl px-10 py-8 flex flex-col items-center shadow-sm">
+          <SaliMascot mood="greeting" size="md" />
+          <p className="mt-4 text-sm font-semibold text-[#1B264F]">
+            Sebentar ya, Sali lagi nyiapin catatanmu...
+          </p>
+        </div>
+      </div>
+    )
+  }
+
+  if (!user) {
+    return <Navigate to="/" replace />
+  }
+
+  return <>{children}</>
+}
