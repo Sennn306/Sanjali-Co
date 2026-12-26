@@ -16,6 +16,12 @@ import {
 } from 'lucide-react'
 import { AmountInput } from '../components/AmountInput'
 import { AppLayout } from '../components/AppLayout'
+import {
+  DONUT_PALETTE,
+  FinanceDonutChart,
+  type DonutChartDatum,
+} from '../components/FinanceDonutChart'
+import { ProLockOverlay } from '../components/ProLockOverlay'
 import { SaliMascot } from '../components/SaliMascot'
 import { useAuth } from '../contexts/AuthContext'
 import { useFinanceData } from '../hooks/useFinanceData'
@@ -108,6 +114,44 @@ export function FinanceTrackerPage() {
   }, [expenses])
 
   const activePlan = budgetPlans[0] ?? null
+
+  const balanceChartData = useMemo<DonutChartDatum[]>(() => {
+    if (summary.totalIncome === 0 && summary.totalExpense === 0) return []
+
+    if (summary.balance >= 0) {
+      return [
+        { name: 'Sisa Saldo', value: summary.balance, color: '#4BB587' },
+        { name: 'Pengeluaran', value: summary.totalExpense, color: '#E0569C' },
+      ].filter((item) => item.value > 0)
+    }
+
+    return [
+      { name: 'Tertutup Pemasukan', value: summary.totalIncome, color: '#9B72F2' },
+      { name: 'Defisit', value: Math.abs(summary.balance), color: '#E0569C' },
+    ].filter((item) => item.value > 0)
+  }, [summary.totalIncome, summary.totalExpense, summary.balance])
+
+  const incomeChartData = useMemo<DonutChartDatum[]>(() => {
+    const map = new Map<IncomeSource, number>()
+    for (const inc of incomes) {
+      map.set(inc.source, (map.get(inc.source) ?? 0) + inc.amount)
+    }
+    return Array.from(map.entries())
+      .map(([name, value]) => ({ name, value }))
+      .sort((a, b) => b.value - a.value)
+      .map((item, idx) => ({
+        ...item,
+        color: DONUT_PALETTE[idx % DONUT_PALETTE.length],
+      }))
+  }, [incomes])
+
+  const expenseChartData = useMemo<DonutChartDatum[]>(() => {
+    return categoryTotals.map((item, idx) => ({
+      name: item.category,
+      value: item.amount,
+      color: DONUT_PALETTE[idx % DONUT_PALETTE.length],
+    }))
+  }, [categoryTotals])
 
   const filteredTransactions = useMemo(() => {
     const merged: UnifiedTransaction[] = [
@@ -282,52 +326,52 @@ export function FinanceTrackerPage() {
         )}
 
         {/* Summary Cards */}
-        <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="rounded-3xl bg-white border border-[#E9D8FD] p-5 shadow-sm">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#1B264F]/65">
-              <span className="w-8 h-8 rounded-xl bg-emerald-50 flex items-center justify-center">
-                <TrendingUp className="w-4 h-4 text-emerald-600" />
+        <section className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+          <div className="bento-card p-6">
+            <div className="flex items-center gap-2 text-xs font-bold text-[#525D7A]">
+              <span className="w-8 h-8 rounded-xl bg-[#D8F3DC] border-[1.5px] border-[#1B264F]/10 flex items-center justify-center">
+                <TrendingUp className="w-4 h-4 text-[#1B4332]" strokeWidth={2.2} />
               </span>
               <span>Total Uang Bulanan</span>
             </div>
-            <p className="mt-3 text-2xl font-display font-extrabold text-[#1B264F]">
+            <p className="mt-3 text-2xl font-display font-extrabold text-[#1B264F] tabular-nums">
               {loading ? '...' : formatRupiah(summary.totalIncome)}
             </p>
-            <p className="text-[11px] text-[#1B264F]/55 mt-0.5">
+            <p className="text-[11px] text-[#525D7A] mt-0.5 tabular-nums">
               {incomes.length} catatan pemasukan
             </p>
           </div>
 
-          <div className="rounded-3xl bg-white border border-[#E9D8FD] p-5 shadow-sm">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#1B264F]/65">
-              <span className="w-8 h-8 rounded-xl bg-rose-50 flex items-center justify-center">
-                <TrendingDown className="w-4 h-4 text-rose-500" />
+          <div className="bento-card p-6">
+            <div className="flex items-center gap-2 text-xs font-bold text-[#525D7A]">
+              <span className="w-8 h-8 rounded-xl bg-[#FFE5E5] border-[1.5px] border-[#1B264F]/10 flex items-center justify-center">
+                <TrendingDown className="w-4 h-4 text-[#9B2226]" strokeWidth={2.2} />
               </span>
               <span>Total Pengeluaran</span>
             </div>
-            <p className="mt-3 text-2xl font-display font-extrabold text-[#1B264F]">
+            <p className="mt-3 text-2xl font-display font-extrabold text-[#1B264F] tabular-nums">
               {loading ? '...' : formatRupiah(summary.totalExpense)}
             </p>
-            <p className="text-[11px] text-[#1B264F]/55 mt-0.5">
+            <p className="text-[11px] text-[#525D7A] mt-0.5 tabular-nums">
               {expenses.length} catatan pengeluaran
             </p>
           </div>
 
-          <div className="rounded-3xl bg-[#1B264F] text-white p-5 shadow-sm">
+          <div className="rounded-3xl bg-[#1B264F] text-white border-2 border-[#1B264F] shadow-[0_6px_0_#0F1630] p-6">
             <div className="flex items-center gap-2 text-xs font-bold text-white/80">
               <span className="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center">
-                <Wallet className="w-4 h-4 text-[#C8B6FF]" />
+                <Wallet className="w-4 h-4 text-[#C8B6FF]" strokeWidth={2.2} />
               </span>
               <span>Sisa Saldo</span>
             </div>
             <p
-              className={`mt-3 text-2xl font-display font-extrabold ${
-                summary.balance < 0 ? 'text-rose-300' : 'text-white'
+              className={`mt-3 text-2xl font-display font-extrabold tabular-nums ${
+                summary.balance < 0 ? 'text-[#FFE5E5]' : 'text-white'
               }`}
             >
               {loading ? '...' : formatRupiah(summary.balance)}
             </p>
-            <p className="text-[11px] text-white/65 mt-0.5">
+            <p className="text-[11px] text-white/70 mt-0.5">
               {summary.balance >= 0 ? 'Aman terkendali, pertahankan!' : 'Pengeluaran melebihi pemasukan'}
             </p>
           </div>
@@ -366,6 +410,56 @@ export function FinanceTrackerPage() {
           </section>
         ) : (
           <>
+            {/* 3 Donut Charts Overview */}
+            <section
+              aria-label="Visualisasi Grafik Lingkar Keuangan"
+              className="grid grid-cols-1 lg:grid-cols-2 gap-6"
+            >
+              <FinanceDonutChart
+                title="Balance"
+                centerValue={summary.balance}
+                centerLabel={summary.balance < 0 ? 'Defisit Saldo' : 'Total Saldo'}
+                data={balanceChartData}
+                emptyMessage="Belum ada data"
+                badge={summary.balance < 0 ? 'Defisit' : undefined}
+                badgeTone={summary.balance < 0 ? 'danger' : 'lavender'}
+                centerValueTone={summary.balance < 0 ? 'danger' : 'default'}
+                className="lg:col-span-2"
+              />
+
+              {/* Pro-gated Pemasukan Donut Chart */}
+              <ProLockOverlay
+                title="Grafik Sumber Pemasukan"
+                description="Lihat pecahan lengkap pemasukan berdasarkan sumber dana secara visual."
+                className="h-full"
+              >
+                <FinanceDonutChart
+                  title="Pemasukan"
+                  centerValue={summary.totalIncome}
+                  centerLabel="Total Pemasukan"
+                  data={incomeChartData}
+                  emptyMessage="Belum ada data"
+                  className="h-full"
+                />
+              </ProLockOverlay>
+
+              {/* Pro-gated Pengeluaran Donut Chart */}
+              <ProLockOverlay
+                title="Grafik Kategori Pengeluaran"
+                description="Pantau kategori pengeluaran terbesarmu lewat grafik lingkar interaktif."
+                className="h-full"
+              >
+                <FinanceDonutChart
+                  title="Pengeluaran"
+                  centerValue={summary.totalExpense}
+                  centerLabel="Total Pengeluaran"
+                  data={expenseChartData}
+                  emptyMessage="Belum ada data"
+                  className="h-full"
+                />
+              </ProLockOverlay>
+            </section>
+
             {/* Active Budget Plan Card */}
             {activePlan && (
               <section className="rounded-3xl bg-gradient-to-br from-[#F5F0FF] to-white border border-[#E9D8FD] p-5 sm:p-6 shadow-sm">

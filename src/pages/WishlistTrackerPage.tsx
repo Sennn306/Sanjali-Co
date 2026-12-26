@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   Calendar,
   CheckCircle2,
+  Crown,
   Loader2,
   Pencil,
   PiggyBank,
@@ -16,6 +17,7 @@ import { AmountInput } from '../components/AmountInput'
 import { AppLayout } from '../components/AppLayout'
 import { SaliMascot } from '../components/SaliMascot'
 import { useAuth } from '../contexts/AuthContext'
+import { useSubscription } from '../contexts/SubscriptionContext'
 import { useFinanceData } from '../hooks/useFinanceData'
 import {
   addWishlistSaving,
@@ -30,7 +32,10 @@ const QUICK_SAVE_PRESETS = [10000, 25000, 50000, 100000]
 
 export function WishlistTrackerPage() {
   const { user } = useAuth()
+  const { isPro } = useSubscription()
   const { wishlists, loading, isEmpty, error } = useFinanceData()
+
+  const isAtFreeLimit = !isPro && wishlists.length >= 2
 
   const [seeding, setSeeding] = useState(false)
 
@@ -149,9 +154,39 @@ export function WishlistTrackerPage() {
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Kembali ke Menu Utama</span>
             </Link>
-            <h1 className="mt-1 text-2xl sm:text-3xl font-display font-extrabold text-[#1B264F]">
-              Wishlist Tracker
-            </h1>
+            <div className="mt-1 flex flex-wrap items-center gap-2.5">
+              <h1 className="text-2xl sm:text-3xl font-display font-extrabold text-[#1B264F]">
+                Wishlist Tracker
+              </h1>
+              {!loading &&
+                (isPro ? (
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#D8F3DC] border border-[#1B4332]/15 text-[#1B4332] text-xs font-bold">
+                    <Sparkles className="w-3.5 h-3.5" strokeWidth={2.2} />
+                    Wishlist Tanpa Batas (PRO)
+                  </span>
+                ) : (
+                  <div className="inline-flex flex-wrap items-center gap-2">
+                    <span
+                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold tabular-nums ${
+                        isAtFreeLimit
+                          ? 'bg-[#FFE5E5] border-[#9B2226]/20 text-[#9B2226]'
+                          : 'bg-[#F4EEFF] border-[#1B264F]/12 text-[#1B264F]'
+                      }`}
+                    >
+                      {wishlists.length}/2 Wishlist (Gratis)
+                    </span>
+                    {isAtFreeLimit && (
+                      <Link
+                        to="/upgrade"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#1B264F] text-[#E9D8FD] text-[11px] font-bold hover:bg-[#2A3973] transition-colors"
+                      >
+                        <Crown className="w-3 h-3" strokeWidth={2.2} />
+                        Upgrade Pro
+                      </Link>
+                    )}
+                  </div>
+                ))}
+            </div>
           </div>
 
           <Link

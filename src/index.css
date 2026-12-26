@@ -3,12 +3,18 @@
 @theme {
   --color-lavender: #C8B6FF;
   --color-lavender-soft: #E9D8FD;
+  --color-lavender-tint: #F4EEFF;
   --color-lavender-mist: #F5F0FF;
   --color-cream: #FAF7F2;
   --color-navy: #1B264F;
-  --color-navy-hover: #2B3A70;
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-display: "Nunito", "Plus Jakarta Sans", system-ui, sans-serif;
+  --color-navy-hover: #2A3973;
+  --color-navy-muted: #525D7A;
+  --color-mint: #D8F3DC;
+  --color-mint-ink: #1B4332;
+  --color-coral: #FFE5E5;
+  --color-coral-ink: #9B2226;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Outfit", system-ui, sans-serif;
 }
 
 @layer base {
@@ -20,6 +26,8 @@
 
   body {
     background-color: #FAF7F2;
+    background-image: radial-gradient(#1B264F14 1px, transparent 1px);
+    background-size: 24px 24px;
     color: #1B264F;
     font-family: var(--font-sans);
     min-height: 100vh;
@@ -35,12 +43,53 @@
   }
 }
 
+@layer components {
+  .bento-card {
+    @apply rounded-3xl bg-white border-[1.5px] border-[#1B264F]/12 shadow-[0_6px_0_rgba(27,38,79,0.08)] transition-all duration-200 ease-out;
+  }
+
+  .btn-tactile-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-[#1B264F] hover:bg-[#2A3973] text-white font-bold border-2 border-[#1B264F] shadow-[0_4px_0_#0F1630] active:translate-y-[2px] active:shadow-[0_2px_0_#0F1630] transition-all duration-200 ease-out cursor-pointer;
+  }
+
+  .btn-tactile-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-[#E9D8FD] hover:bg-[#D8C3FC] text-[#1B264F] font-bold border-[1.5px] border-[#1B264F]/15 shadow-[0_4px_0_rgba(27,38,79,0.08)] active:translate-y-[2px] active:shadow-[0_2px_0_rgba(27,38,79,0.08)] transition-all duration-200 ease-out cursor-pointer;
+  }
+}
+
 @keyframes floatSlow {
   0%, 100% {
     transform: translateY(0px);
   }
   50% {
     transform: translateY(-6px);
+  }
+}
+
+@keyframes floatSlowIcon {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0) rotate(-4deg);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) rotate(5deg);
+  }
+}
+
+@keyframes floatMediumIcon {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0) rotate(4deg);
+  }
+  50% {
+    transform: translate3d(0, -12px, 0) rotate(-5deg);
+  }
+}
+
+@keyframes floatReverseIcon {
+  0%, 100% {
+    transform: translate3d(0, -8px, 0) rotate(-6deg);
+  }
+  50% {
+    transform: translate3d(0, 10px, 0) rotate(6deg);
   }
 }
 
@@ -59,6 +108,36 @@
   animation: floatSlow 3.6s ease-in-out infinite;
 }
 
+.animate-icon-slow {
+  animation-name: floatSlowIcon;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.animate-icon-medium {
+  animation-name: floatMediumIcon;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.animate-icon-reverse {
+  animation-name: floatReverseIcon;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
 .animate-pop-in {
   animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-icon-slow,
+  .animate-icon-medium,
+  .animate-icon-reverse {
+    animation: none !important;
+  }
 }

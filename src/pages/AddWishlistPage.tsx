@@ -3,15 +3,22 @@ import { Link, useNavigate } from 'react-router-dom'
 import { AlertCircle, ArrowLeft, CheckCircle2, Loader2 } from 'lucide-react'
 import { AmountInput } from '../components/AmountInput'
 import { AppLayout } from '../components/AppLayout'
+import { ProLockOverlay } from '../components/ProLockOverlay'
 import { SaliMascot } from '../components/SaliMascot'
 import { useAuth } from '../contexts/AuthContext'
+import { useSubscription } from '../contexts/SubscriptionContext'
+import { useFinanceData } from '../hooks/useFinanceData'
 import { addWishlist } from '../services/firestore'
 import type { ThankYouState } from '../types/finance'
 import { formatRupiah } from '../utils/format'
 
 export function AddWishlistPage() {
   const { user } = useAuth()
+  const { isPro } = useSubscription()
+  const { wishlists, loading: dataLoading } = useFinanceData()
   const navigate = useNavigate()
+
+  const isAtFreeLimit = !dataLoading && !isPro && wishlists.length >= 2
 
   const [title, setTitle] = useState('')
   const [targetAmount, setTargetAmount] = useState(0)
@@ -25,7 +32,7 @@ export function AddWishlistPage() {
     e.preventDefault()
     setError(null)
 
-    if (!user) return
+    if (!user || isAtFreeLimit) return
     if (!title.trim()) {
       setError('Kasih nama barang atau tujuan wishlist kamu dulu ya.')
       return
@@ -73,6 +80,11 @@ export function AddWishlistPage() {
           <span>Kembali ke Menu Utama</span>
         </Link>
 
+        <ProLockOverlay
+          locked={isAtFreeLimit}
+          title="Batas Wishlist Gratis Tercapai"
+          description="Batas 2 Wishlist di paket Gratis tercapai. Upgrade ke Pro untuk wishlist tanpa batas!"
+        >
         <div className="bg-white border border-[#E9D8FD] rounded-3xl p-6 sm:p-8 shadow-sm">
           <div className="flex items-center justify-between gap-4 pb-5 border-b border-[#F5F0FF]">
             <div>
@@ -198,6 +210,7 @@ export function AddWishlistPage() {
             </button>
           </form>
         </div>
+        </ProLockOverlay>
       </div>
     </AppLayout>
   )

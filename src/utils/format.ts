@@ -21,6 +21,54 @@ export function formatRupiah(value: number): string {
   return rupiahFormatter.format(safeValue).replace(/\s/g, '')
 }
 
+function formatTrimmedDecimal(value: number): string {
+  const rounded = Math.round(value * 10) / 10
+  return rounded
+    .toFixed(1)
+    .replace(/\.0$/, '')
+    .replace('.', ',')
+}
+
+export function formatCompactRupiah(value: number): string {
+  const safeValue = Number.isFinite(value) ? Math.round(value) : 0
+  const prefix = safeValue < 0 ? '-' : ''
+  const abs = Math.abs(safeValue)
+
+  if (abs >= 1_000_000_000) {
+    return `${prefix}Rp${formatTrimmedDecimal(abs / 1_000_000_000)} M`
+  }
+  if (abs >= 1_000_000) {
+    return `${prefix}Rp${formatTrimmedDecimal(abs / 1_000_000)} Jt`
+  }
+  if (abs >= 1_000) {
+    const thousands = abs >= 100_000 ? Math.round(abs / 1_000) : Math.round((abs / 1_000) * 10) / 10
+    const formatted =
+      abs >= 100_000 ? String(thousands) : formatTrimmedDecimal(thousands)
+    return `${prefix}Rp${formatted} Rb`
+  }
+  return `${prefix}Rp${abs}`
+}
+
+export function formatShortLabelRupiah(value: number): string {
+  const safeValue = Number.isFinite(value) ? Math.round(value) : 0
+  const prefix = safeValue < 0 ? '-' : ''
+  const abs = Math.abs(safeValue)
+
+  if (abs >= 1_000_000_000) {
+    return `${prefix}Rp${formatTrimmedDecimal(abs / 1_000_000_000)}m`
+  }
+  if (abs >= 1_000_000) {
+    return `${prefix}Rp${formatTrimmedDecimal(abs / 1_000_000)}jt`
+  }
+  if (abs >= 1_000) {
+    const thousands = abs >= 100_000 ? Math.round(abs / 1_000) : Math.round((abs / 1_000) * 10) / 10
+    const formatted =
+      abs >= 100_000 ? String(thousands) : formatTrimmedDecimal(thousands)
+    return `${prefix}Rp${formatted}rb`
+  }
+  return `${prefix}Rp${abs}`
+}
+
 export function formatDateID(isoDate: string): string {
   if (!isoDate) return '-'
   const parts = isoDate.split('-').map(Number)

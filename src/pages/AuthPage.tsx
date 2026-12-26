@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { useEffect, useState, type FormEvent } from 'react'
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   AlertCircle,
+  ArrowLeft,
   CheckCircle2,
   Eye,
   EyeOff,
@@ -9,6 +10,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { BrandLogo } from '../components/BrandLogo'
+import { FloatingIconsBackground } from '../components/FloatingIconsBackground'
 import { SaliMascot } from '../components/SaliMascot'
 import { translateAuthError, useAuth } from '../contexts/AuthContext'
 import { isFirebaseConfigured } from '../lib/firebase'
@@ -16,8 +18,27 @@ import { isFirebaseConfigured } from '../lib/firebase'
 export function AuthPage() {
   const { user, loading, login, register } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+  const [searchParams] = useSearchParams()
 
-  const [mode, setMode] = useState<'login' | 'register'>('login')
+  const fromPath = (location.state as { from?: string } | null)?.from
+  const redirectTo =
+    fromPath && fromPath.startsWith('/') && fromPath !== '/auth'
+      ? fromPath
+      : '/home'
+
+  const tabParam = searchParams.get('tab')
+  const [mode, setMode] = useState<'login' | 'register'>(
+    tabParam === 'register' ? 'register' : 'login',
+  )
+
+  useEffect(() => {
+    if (tabParam === 'register') {
+      setMode('register')
+    } else if (tabParam === 'login') {
+      setMode('login')
+    }
+  }, [tabParam])
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -27,7 +48,7 @@ export function AuthPage() {
   const [error, setError] = useState<string | null>(null)
 
   if (!loading && user) {
-    return <Navigate to="/home" replace />
+    return <Navigate to={redirectTo} replace />
   }
 
   const switchMode = (nextMode: 'login' | 'register') => {
@@ -73,7 +94,7 @@ export function AuthPage() {
       } else {
         await register(trimmedEmail, password, name.trim())
       }
-      navigate('/home', { replace: true })
+      navigate(redirectTo, { replace: true })
     } catch (err) {
       setError(translateAuthError(err))
     } finally {
@@ -82,18 +103,31 @@ export function AuthPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] relative overflow-x-clip flex items-center justify-center p-4 sm:p-6">
+    <div className="min-h-screen relative overflow-hidden flex items-center justify-center p-4 sm:p-6">
+      <FloatingIconsBackground variant="auth" />
+
       {/* Decorative soft lavender blobs */}
       <div
-        className="pointer-events-none fixed -top-24 -left-24 w-72 h-72 rounded-full bg-[#E9D8FD] opacity-60 blur-3xl"
+        className="pointer-events-none fixed -top-24 -left-24 w-72 h-72 rounded-full bg-[#E9D8FD] opacity-60 blur-3xl z-0"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none fixed -bottom-24 -right-24 w-80 h-80 rounded-full bg-[#C8B6FF] opacity-35 blur-3xl"
+        className="pointer-events-none fixed -bottom-24 -right-24 w-80 h-80 rounded-full bg-[#C8B6FF] opacity-35 blur-3xl z-0"
         aria-hidden="true"
       />
 
-      <div className="relative w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+      <div className="relative z-10 w-full max-w-4xl space-y-5">
+        <div className="flex justify-center lg:justify-start">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#525D7A] hover:text-[#1B264F] transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" strokeWidth={2.2} />
+            <span>Kembali ke Beranda</span>
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
         {/* Left: Intro & Sali Mascot */}
         <section className="lg:col-span-6 text-center lg:text-left flex flex-col items-center lg:items-start">
           <BrandLogo size="lg" />
@@ -139,7 +173,7 @@ export function AuthPage() {
 
         {/* Right: Auth Card */}
         <section className="lg:col-span-6 w-full max-w-md mx-auto">
-          <div className="bg-white border border-[#E9D8FD] rounded-3xl p-6 sm:p-8 shadow-[0_12px_40px_rgba(27,38,79,0.06)]">
+          <div className="bento-card p-6 sm:p-8">
             {/* Tabs */}
             <div
               className="grid grid-cols-2 p-1 rounded-2xl bg-[#F5F0FF] border border-[#E9D8FD]"
@@ -287,7 +321,7 @@ export function AuthPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full rounded-2xl bg-[#1B264F] hover:bg-[#2B3A70] disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold py-3.5 text-sm shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="btn-tactile-primary w-full py-3.5 text-sm disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
                 <span>
@@ -296,18 +330,19 @@ export function AuthPage() {
               </button>
             </form>
 
-            <p className="mt-5 text-center text-xs text-[#1B264F]/60">
+            <p className="mt-5 text-center text-xs text-[#525D7A]">
               {mode === 'login' ? 'Belum punya akun? ' : 'Sudah punya akun? '}
               <button
                 type="button"
                 onClick={() => switchMode(mode === 'login' ? 'register' : 'login')}
-                className="font-bold text-[#7C3AED] hover:underline cursor-pointer"
+                className="font-bold text-[#1B264F] underline decoration-[#C8B6FF] decoration-2 underline-offset-2 hover:text-[#2A3973] cursor-pointer"
               >
                 {mode === 'login' ? 'Daftar gratis di sini' : 'Masuk di sini'}
               </button>
             </p>
           </div>
         </section>
+        </div>
       </div>
     </div>
   )

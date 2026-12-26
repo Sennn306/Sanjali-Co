@@ -12,8 +12,10 @@ import {
 } from 'lucide-react'
 import { AmountInput } from '../components/AmountInput'
 import { AppLayout } from '../components/AppLayout'
+import { ProLockOverlay } from '../components/ProLockOverlay'
 import { SaliMascot } from '../components/SaliMascot'
 import { useAuth } from '../contexts/AuthContext'
+import { useSubscription } from '../contexts/SubscriptionContext'
 import { addExpense, saveBudgetPlan } from '../services/firestore'
 import {
   BUDGET_CATEGORIES,
@@ -31,6 +33,7 @@ type StepMode = 'choice' | 'planner' | 'direct'
 
 export function AddExpensePage() {
   const { user } = useAuth()
+  const { isPro } = useSubscription()
   const navigate = useNavigate()
 
   const [mode, setMode] = useState<StepMode>('choice')
@@ -67,7 +70,7 @@ export function AddExpensePage() {
   const handleSaveBudgetPlan = async (e: FormEvent) => {
     e.preventDefault()
     setError(null)
-    if (!user) return
+    if (!user || !isPro) return
 
     if (budgetAmount <= 0) {
       setError('Masukkan jumlah uang yang mau dibagi dulu ya.')
@@ -197,8 +200,14 @@ export function AddExpensePage() {
                 onClick={() => setMode('planner')}
                 className="group rounded-3xl border-2 border-[#E9D8FD] bg-[#F5F0FF]/70 hover:bg-[#F5F0FF] hover:border-[#1B264F] p-5 sm:p-6 transition-all cursor-pointer"
               >
-                <div className="w-12 h-12 rounded-2xl bg-[#1B264F] text-white flex items-center justify-center group-hover:scale-105 transition-transform">
-                  <Calculator className="w-6 h-6" />
+                <div className="flex items-start justify-between gap-2">
+                  <div className="w-12 h-12 rounded-2xl bg-[#1B264F] text-white flex items-center justify-center group-hover:scale-105 transition-transform">
+                    <Calculator className="w-6 h-6" strokeWidth={2.2} />
+                  </div>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#1B264F] text-[#E9D8FD] text-[10px] font-extrabold tracking-wider">
+                    <Sparkles className="w-3 h-3" strokeWidth={2.4} />
+                    PRO
+                  </span>
                 </div>
                 <h2 className="mt-4 text-lg font-display font-extrabold text-[#1B264F]">
                   Ya, bantu bagi anggaran
@@ -229,6 +238,10 @@ export function AddExpensePage() {
 
         {/* MODE A: Budget Planner */}
         {mode === 'planner' && (
+          <ProLockOverlay
+            title="Smart Budget Planner"
+            description="Dapatkan rekomendasi pembagian anggaran otomatis harian, mingguan, atau bulanan ala mahasiswa."
+          >
           <div className="bg-white border border-[#E9D8FD] rounded-3xl p-6 sm:p-8 shadow-sm animate-pop-in">
             <div className="flex items-center justify-between gap-4 pb-5 border-b border-[#F5F0FF]">
               <div>
@@ -423,6 +436,7 @@ export function AddExpensePage() {
               </button>
             </form>
           </div>
+          </ProLockOverlay>
         )}
 
         {/* MODE B: Direct Expense */}

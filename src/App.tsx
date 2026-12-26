@@ -1,21 +1,26 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { AuthProvider } from './contexts/AuthContext'
+import { SubscriptionProvider } from './contexts/SubscriptionContext'
 import { AddExpensePage } from './pages/AddExpensePage'
 import { AddIncomePage } from './pages/AddIncomePage'
 import { AddWishlistPage } from './pages/AddWishlistPage'
 import { AuthPage } from './pages/AuthPage'
 import { FinanceTrackerPage } from './pages/FinanceTrackerPage'
 import { HomePage } from './pages/HomePage'
+import { LandingPage } from './pages/LandingPage'
 import { ThankYouPage } from './pages/ThankYouPage'
+import { UpgradePage } from './pages/UpgradePage'
 import { WishlistTrackerPage } from './pages/WishlistTrackerPage'
 
 export function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
+      <SubscriptionProvider>
+        <BrowserRouter>
         <Routes>
-          <Route path="/" element={<AuthPage />} />
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/auth" element={<AuthPage />} />
 
           <Route
             path="/home"
@@ -66,6 +71,14 @@ export function App() {
             }
           />
           <Route
+            path="/upgrade"
+            element={
+              <ProtectedRoute>
+                <UpgradePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/thank-you"
             element={
               <ProtectedRoute>
@@ -74,9 +87,10 @@ export function App() {
             }
           />
 
-          <Route path="*" element={<Navigate to="/home" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </BrowserRouter>
+        </BrowserRouter>
+      </SubscriptionProvider>
     </AuthProvider>
   )
 }
