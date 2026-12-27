@@ -4,6 +4,7 @@ import { Crown, Home, LogOut, Sparkles, Wallet } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { useSubscription } from '../contexts/SubscriptionContext'
 import { BrandLogo } from './BrandLogo'
+import { FloatingAdminBubble } from './FloatingAdminBubble'
 
 export function AppLayout({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth()
@@ -107,9 +108,11 @@ export function AppLayout({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      <footer className="py-5 text-center text-xs text-[#1B264F]/50">
+      <footer className="pt-5 pb-20 sm:pb-6 text-center text-xs text-[#1B264F]/50">
         Sanjali Co. &middot; Teman atur uang mahasiswa perantau
       </footer>
+
+      <FloatingAdminBubble />
     </div>
   )
 }
