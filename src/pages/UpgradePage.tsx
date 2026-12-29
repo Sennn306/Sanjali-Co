@@ -39,7 +39,7 @@ const PLAN_OPTIONS: PlanOption[] = [
   {
     id: 'bulanan',
     name: 'Sanjali Pro Bulanan',
-    price: 19999,
+    price: 9999,
     periodLabel: '/ bulan',
     subtitle: 'Fleksibel, cocok buat coba fitur Pro sebulan penuh.',
   },
@@ -49,7 +49,7 @@ const PLAN_OPTIONS: PlanOption[] = [
     price: 49000,
     periodLabel: '/ 6 bulan',
     subtitle: 'Setara Rp8.167/bulan untuk satu semester kuliah.',
-    badge: 'Hemat 59%',
+    badge: 'Hemat 18%',
   },
 ]
 
@@ -264,7 +264,7 @@ export function UpgradePage() {
   const activePlanLabel =
     plan === 'semester'
       ? 'Sanjali Pro Semester (Rp49.000 / 6 bulan)'
-      : 'Sanjali Pro Bulanan (Rp19.999 / bulan)'
+      : 'Sanjali Pro Bulanan (Rp9.999 / bulan)'
 
   return (
     <AppLayout>

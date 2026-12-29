@@ -586,7 +586,7 @@ export function LandingPage() {
 
                 <div className="mt-6 flex items-baseline gap-1.5">
                   <span className="text-4xl font-display font-extrabold text-[#1B264F] tabular-nums">
-                    Rp19.999
+                    Rp9.999
                   </span>
                   <span className="text-sm font-bold text-[#525D7A]">/ bulan</span>
                 </div>
